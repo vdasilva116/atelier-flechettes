@@ -5,3 +5,4 @@
  */
 export * from "./auth-schema";
 export * from "@/features/profil/schema";
+export * from "@/features/flechettes/schema";

@@ -8,7 +8,7 @@ import { Button, Card, Input } from "@/components/ui";
 
 export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
   const router = useRouter();
-  const redirectTo = useSearchParams().get("redirect") ?? "/tableau-de-bord";
+  const redirectTo = useSearchParams().get("redirect") ?? "/flechettes";
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isSignUp = mode === "inscription";

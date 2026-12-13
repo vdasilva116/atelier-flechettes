@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import { type Dart, MISS, dartValue, play, playerStats, suggestCheckout } from "./engine";
+
+const s = (segment: number): Dart => ({ segment, multiplier: 1 });
+const d = (segment: number): Dart => ({ segment, multiplier: 2 });
+const t = (segment: number): Dart => ({ segment, multiplier: 3 });
+
+const duo = { players: ["Alice", "Bob"], startScore: 301, doubleOut: true };
+
+describe("play", () => {
+  it("retire les points et passe au joueur suivant après 3 fléchettes", () => {
+    const state = play(duo, [t(20), t(20), s(20)]);
+    expect(state.scores).toEqual([161, 301]);
+    expect(state.currentPlayer).toBe(1);
+    expect(state.turns[0].scored).toBe(140);
+    expect(state.currentTurn).toBeNull();
+  });
+
+  it("garde la volée en cours tant qu'elle n'est pas finie", () => {
+    const state = play(duo, [t(20), s(5)]);
+    expect(state.currentPlayer).toBe(0);
+    expect(state.currentTurn?.darts).toHaveLength(2);
+    expect(state.scores[0]).toBe(236);
+  });
+
+  it("annule la volée si on dépasse (bust) et passe la main", () => {
+    // Alice descend à 121, Bob joue, puis Alice fait T20 (61) puis T20 (-> 1, dépasse)
+    const state = play(duo, [t(20), t(20), t(20), t(19), MISS, MISS, t(20), t(20)]);
+    expect(state.scores[0]).toBe(121); // la volée est annulée
+    expect(state.turns.at(-1)?.bust).toBe(true);
+    expect(state.turns.at(-1)?.darts).toHaveLength(2);
+    expect(state.currentPlayer).toBe(1);
+  });
+
+  it("exige un double pour finir en double-out", () => {
+    const game = { players: ["Solo"], startScore: 40, doubleOut: true };
+    expect(play(game, [s(20), s(20)]).winner).toBeNull();
+    expect(play(game, [s(20), s(20)]).scores[0]).toBe(40);
+    expect(play(game, [d(20)]).winner).toBe(0);
+  });
+
+  it("refuse de laisser 1 point en double-out", () => {
+    const game = { players: ["Solo"], startScore: 41, doubleOut: true };
+    const state = play(game, [s(20), s(20)]);
+    expect(state.turns[0].bust).toBe(true);
+    expect(state.scores[0]).toBe(41);
+  });
+
+  it("accepte le bull (50) comme double", () => {
+    const game = { players: ["Solo"], startScore: 50, doubleOut: true };
+    expect(play(game, [d(25)]).winner).toBe(0);
+  });
+
+  it("finit sur n'importe quelle fléchette sans double-out", () => {
+    const game = { players: ["Solo"], startScore: 21, doubleOut: false };
+    expect(play(game, [s(20), s(1)]).winner).toBe(0);
+    expect(play(game, [s(20), MISS]).scores[0]).toBe(1);
+  });
+
+  it("ignore les fléchettes lancées après la victoire", () => {
+    const game = { players: ["A", "B"], startScore: 40, doubleOut: true };
+    const state = play(game, [d(20), t(20)]);
+    expect(state.winner).toBe(0);
+    expect(state.scores).toEqual([0, 40]);
+  });
+});
+
+describe("playerStats", () => {
+  it("calcule la moyenne sur 3 fléchettes et la meilleure volée", () => {
+    const state = play(duo, [t(20), t(20), t(20), s(1), s(1), s(1), s(20), MISS, MISS]);
+    const alice = playerStats(state, 0);
+    expect(alice.darts).toBe(6);
+    expect(alice.average).toBe(100);
+    expect(alice.bestTurn).toBe(180);
+    expect(alice.tons).toBe(1);
+  });
+});
+
+describe("suggestCheckout", () => {
+  it("propose un double direct quand c'est possible", () => {
+    expect(suggestCheckout(40, 3, true)).toEqual([d(20)]);
+  });
+
+  it("finit 170 avec T20 T20 Bull", () => {
+    expect(suggestCheckout(170, 3, true)).toEqual([t(20), t(20), d(25)]);
+  });
+
+  it("renvoie null quand ce n'est pas faisable", () => {
+    expect(suggestCheckout(169, 3, true)).toBeNull();
+    expect(suggestCheckout(100, 1, true)).toBeNull();
+  });
+
+  it("chaque suggestion tombe juste et finit sur un double", () => {
+    for (let score = 2; score <= 170; score++) {
+      const route = suggestCheckout(score, 3, true);
+      if (!route) continue;
+      expect(route.reduce((n, x) => n + dartValue(x), 0)).toBe(score);
+      expect(route.at(-1)?.multiplier).toBe(2);
+    }
+  });
+});

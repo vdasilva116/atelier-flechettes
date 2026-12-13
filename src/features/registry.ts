@@ -9,6 +9,6 @@ export type Feature = {
 };
 
 export const features: Feature[] = [
-  // { title: "Fléchettes", description: "Compter les scores", href: "/flechettes" },
+  { title: "Fléchettes", description: "Nouvelle partie et historique", href: "/flechettes" },
   // { title: "Repas", description: "Planning et liste de courses", href: "/repas" },
 ];

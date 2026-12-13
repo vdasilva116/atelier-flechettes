@@ -3,7 +3,7 @@ import { getSessionCookie } from "better-auth/cookies";
 
 /**
  * Redirections rapides selon la présence du cookie de session :
- * - connecté sur l'accueil « / » → tableau de bord ;
+ * - connecté sur l’accueil « / » → fléchettes ;
  * - non connecté sur une route privée → /connexion.
  * ⚠️ Ce n'est qu'une vérification optimiste : chaque page et action
  * revérifie la session avec requireUser().
@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
 
   if (pathname === "/") {
     return hasSession
-      ? NextResponse.redirect(new URL("/tableau-de-bord", request.url))
+      ? NextResponse.redirect(new URL("/flechettes", request.url))
       : NextResponse.next();
   }
 
@@ -28,5 +28,5 @@ export function proxy(request: NextRequest) {
 
 // Ajoute ici les routes privées de tes futures fonctionnalités.
 export const config = {
-  matcher: ["/", "/tableau-de-bord/:path*"],
+  matcher: ["/", "/tableau-de-bord/:path*", "/flechettes/:path*"],
 };
