@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
+import { NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export async function UserMenu() {
@@ -23,12 +24,8 @@ export async function UserMenu() {
 
   return (
     <div className="flex items-center gap-4 text-sm">
-      <Link href="/flechettes" className="font-semibold">
-        Parties
-      </Link>
-      <Link href="/tableau-de-bord" className="text-ink-muted hover:text-ink">
-        {user.name}
-      </Link>
+      <NavLink href="/flechettes">Parties</NavLink>
+      <NavLink href="/tableau-de-bord">{user.name}</NavLink>
       <SignOutButton />
     </div>
   );

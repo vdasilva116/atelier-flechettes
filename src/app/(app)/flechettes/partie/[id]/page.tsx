@@ -9,8 +9,11 @@ export const metadata = { title: "Partie" };
 export default function Page({ params }: PageProps<"/flechettes/partie/[id]">) {
   return (
     <div className="space-y-4">
-      <Link href="/flechettes" className="text-ink-muted hover:text-ink text-sm">
-        ← Parties
+      <Link
+        href="/flechettes"
+        className="border-line bg-surface-raised hover:bg-surface-sunken inline-flex h-12 items-center gap-2 rounded-md border px-5 text-base font-semibold"
+      >
+        ← Retour aux parties
       </Link>
       <Suspense fallback={<p className="text-ink-muted text-sm">Chargement de la partie…</p>}>
         <Game params={params} />
