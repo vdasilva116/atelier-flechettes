@@ -1,0 +1,68 @@
+# Push sur main → vérifications → migrations → déploiement → smoke test
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # 1. Vérifications : si ça casse ici, rien ne part en ligne
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Migrations sur une base de test vide
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+      - name: Migrations à jour avec le schéma
+        run: |
+          npm run db:generate
+          git diff --exit-code drizzle/ || (echo "::error::Lance 'npm run db:generate' et commit le dossier drizzle/" && exit 1)
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/app
+
+      # 2. Production
+      - name: Migrations production
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+
+      - run: npm i -g vercel@latest
+      - run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Retirer les variables sensibles (illisibles hors de Vercel)
+        run: sed -i '/SENSITIVE/d' .vercel/.env.production.local 2>/dev/null || true
+      - run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Déployer
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        run: curl --fail --retry 5 --retry-delay 5 --retry-all-errors "${{ vars.SITE_URL || steps.deploy.outputs.url }}/api/health"

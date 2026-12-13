@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { signIn, signUp } from "@/lib/auth-client";
+import { Button, Card, Input } from "@/components/ui";
+
+export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
+  const router = useRouter();
+  const redirectTo = useSearchParams().get("redirect") ?? "/tableau-de-bord";
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const isSignUp = mode === "inscription";
+
+  async function onSubmit(formData: FormData) {
+    setPending(true);
+    setError(null);
+    const email = String(formData.get("email"));
+    const password = String(formData.get("password"));
+
+    const { error } = isSignUp
+      ? await signUp.email({ email, password, name: String(formData.get("name")) })
+      : await signIn.email({ email, password });
+
+    setPending(false);
+    if (error) {
+      setError(error.message ?? "Une erreur est survenue.");
+      return;
+    }
+    router.push(redirectTo);
+    router.refresh();
+  }
+
+  return (
+    <Card className="mx-auto max-w-sm">
+      <h1 className="text-2xl font-semibold">{isSignUp ? "Créer un compte" : "Se connecter"}</h1>
+      <form action={onSubmit} className="mt-6 space-y-3">
+        {isSignUp && <Input name="name" placeholder="Prénom" required autoComplete="name" />}
+        <Input name="email" type="email" placeholder="Email" required autoComplete="email" />
+        <Input
+          name="password"
+          type="password"
+          placeholder="Mot de passe"
+          minLength={8}
+          required
+          autoComplete={isSignUp ? "new-password" : "current-password"}
+        />
+        {error && <p className="text-danger text-sm">{error}</p>}
+        <Button type="submit" className="w-full" disabled={pending}>
+          {pending ? "Un instant…" : isSignUp ? "Créer mon compte" : "Me connecter"}
+        </Button>
+      </form>
+      <p className="text-ink-muted mt-4 text-center text-sm">
+        {isSignUp ? "Déjà inscrit ? " : "Pas encore de compte ? "}
+        <Link href={isSignUp ? "/connexion" : "/inscription"} className="text-accent">
+          {isSignUp ? "Se connecter" : "Créer un compte"}
+        </Link>
+      </p>
+    </Card>
+  );
+}

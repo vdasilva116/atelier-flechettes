@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+ * Direction artistique « atelier vds » — commune à tous les sites.
+ * Calme et naturel : fond crème, encre ardoise, accent bleu canard, touche sauge.
+ * Palette source : fbf9f4 · efeae0 · 7da682 · 3d6e7d · 233033
+ * Ne change pas ces valeurs projet par projet : c'est ce qui rend les sites reconnaissables.
+ */
+:root {
+  --surface: #fbf9f4; /* fond de page */
+  --surface-raised: #fffefb; /* cartes, champs */
+  --surface-sunken: #efeae0; /* zones en retrait, survol */
+  --ink: #233033; /* texte principal */
+  --ink-muted: #5c6a6c; /* texte secondaire */
+  --line: #e2dccf; /* bordures, séparateurs */
+  --accent: #3d6e7d; /* bleu canard : actions, liens */
+  --accent-ink: #ffffff; /* texte sur l'accent */
+  --accent-soft: #dfe9ea; /* fonds d'accent légers */
+  --touch: #7da682; /* sauge : touche décorative uniquement */
+  --danger: #b0432c; /* erreurs, suppression */
+  --shadow-soft: 0 1px 2px rgb(35 48 51 / 0.05), 0 6px 20px rgb(35 48 51 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #233033;
+    --surface-raised: #2b3a3d;
+    --surface-sunken: #1b2527;
+    --ink: #fbf9f4;
+    --ink-muted: #b3bbb6;
+    --line: #3a4a4d;
+    --accent: #7da682;
+    --accent-ink: #172022;
+    --accent-soft: #33473f;
+    --touch: #efeae0;
+    --danger: #f08a70;
+    --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  }
+}
+
+@theme inline {
+  /* Couleurs utilisables en classes Tailwind : bg-surface, text-ink-muted, border-line… */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-touch: var(--touch);
+  --color-danger: var(--danger);
+
+  /* Polices */
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Arrondis généreux = douceur */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --shadow-soft: var(--shadow-soft);
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Titres en Fraunces, version « douce » */
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings:
+    "SOFT" 100,
+    "WONK" 0;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
