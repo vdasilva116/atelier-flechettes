@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/session";
-import { features } from "@/features/registry";
 import { getMyProfile } from "@/features/profil/queries";
 import { ProfileForm } from "@/features/profil/components/profile-form";
 import { ProfileSummary } from "@/features/profil/components/profile-summary";
@@ -19,22 +17,6 @@ export default function Page() {
       <Suspense fallback={<p className="text-ink-muted text-sm">Chargement du profil…</p>}>
         <Profile />
       </Suspense>
-
-      {features.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Mes outils</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <Link key={f.href} href={f.href}>
-                <Card className="hover:border-accent h-full transition">
-                  <h3 className="text-lg font-semibold">{f.title}</h3>
-                  <p className="text-ink-muted mt-1 text-sm">{f.description}</p>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

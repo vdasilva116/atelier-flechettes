@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Dart, MISS, dartValue, play, playerStats, suggestCheckout } from "./engine";
+import { type Dart, MISS, dartValue, play, suggestCheckout } from "./engine";
 
 const s = (segment: number): Dart => ({ segment, multiplier: 1 });
 const d = (segment: number): Dart => ({ segment, multiplier: 2 });
@@ -57,22 +57,34 @@ describe("play", () => {
     expect(play(game, [s(20), MISS]).scores[0]).toBe(1);
   });
 
-  it("ignore les fléchettes lancées après la victoire", () => {
+  it("à 2 joueurs, la partie s'arrête au premier gagnant", () => {
     const game = { players: ["A", "B"], startScore: 40, doubleOut: true };
     const state = play(game, [d(20), t(20)]);
     expect(state.winner).toBe(0);
-    expect(state.scores).toEqual([0, 40]);
+    expect(state.ranking).toEqual([0, 1]);
+    expect(state.over).toBe(true);
+    expect(state.scores).toEqual([0, 40]); // la fléchette en trop est ignorée
   });
-});
 
-describe("playerStats", () => {
-  it("calcule la moyenne sur 3 fléchettes et la meilleure volée", () => {
-    const state = play(duo, [t(20), t(20), t(20), s(1), s(1), s(1), s(20), MISS, MISS]);
-    const alice = playerStats(state, 0);
-    expect(alice.darts).toBe(6);
-    expect(alice.average).toBe(100);
-    expect(alice.bestTurn).toBe(180);
-    expect(alice.tons).toBe(1);
+  it("à 3 joueurs, on continue pour la 2e place sans le gagnant", () => {
+    const game = { players: ["A", "B", "C"], startScore: 40, doubleOut: true };
+    // A gagne tout de suite, B rate sa volée, C rate sa volée…
+    let state = play(game, [d(20), MISS, MISS, MISS, MISS, MISS, MISS]);
+    expect(state.winner).toBe(0);
+    expect(state.over).toBe(false);
+    expect(state.turns.at(0)?.checkout).toBe(true);
+    // … et c'est de nouveau à B (A est sauté)
+    expect(state.currentPlayer).toBe(1);
+    // B finit : 2e. C est 3e d'office, la partie est terminée.
+    state = play(game, [d(20), MISS, MISS, MISS, MISS, MISS, MISS, d(20)]);
+    expect(state.ranking).toEqual([0, 1, 2]);
+    expect(state.over).toBe(true);
+  });
+
+  it("une partie solo se termine quand le joueur arrive à 0", () => {
+    const state = play({ players: ["Solo"], startScore: 40, doubleOut: true }, [d(20)]);
+    expect(state.ranking).toEqual([0]);
+    expect(state.over).toBe(true);
   });
 });
 

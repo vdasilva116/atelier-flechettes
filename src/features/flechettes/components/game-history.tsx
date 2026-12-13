@@ -22,6 +22,7 @@ export function GameHistory({ games }: { games: DartGame[] }) {
       {games.map((g) => {
         const state = play(g, g.darts);
         const finished = g.winner !== null;
+        const medal = (i: number) => ["🥇 ", "🥈 ", "🥉 "][state.ranking.indexOf(i)] ?? "";
         return (
           <li key={g.id}>
             <Link
@@ -34,7 +35,7 @@ export function GameHistory({ games }: { games: DartGame[] }) {
                     <span key={i}>
                       {i > 0 && <span className="text-ink-muted font-normal"> · </span>}
                       <span className={g.winner === i ? "text-accent" : ""}>
-                        {g.winner === i && "🏆 "}
+                        {medal(i)}
                         {name}
                       </span>
                     </span>

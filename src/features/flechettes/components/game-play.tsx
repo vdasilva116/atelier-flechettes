@@ -4,15 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Button, Card } from "@/components/ui";
 import { createGame, deleteGame, saveDarts } from "../actions";
-import {
-  type Dart,
-  type GameConfig,
-  MISS,
-  dartLabel,
-  play,
-  playerStats,
-  suggestCheckout,
-} from "../engine";
+import { type Dart, type GameConfig, MISS, dartLabel, play, suggestCheckout } from "../engine";
 import { Dartboard } from "./dartboard";
 
 type Props = {
@@ -26,8 +18,12 @@ type SaveStatus = "saved" | "saving" | "error";
 export function GamePlay({ id, config, initialDarts }: Props) {
   const [darts, setDarts] = useState(initialDarts);
   const state = play(config, darts);
-  const finished = state.winner !== null;
   const status = useAutoSave(id, darts);
+  // Quand quelqu'un vient de finir, on fait une pause : continuer ou s'arrêter là.
+  const [continuedAt, setContinuedAt] = useState<number | null>(null);
+  const justFinished = !state.currentTurn && !!state.turns.at(-1)?.checkout;
+  const paused = !state.over && justFinished && continuedAt !== darts.length;
+  const finished = state.over || paused;
 
   const hit = (dart: Dart) => {
     if (finished) return;
@@ -48,7 +44,12 @@ export function GamePlay({ id, config, initialDarts }: Props) {
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
       <div className="order-2 space-y-4 lg:order-1">
         {finished ? (
-          <WinnerCard config={config} winner={state.winner!} />
+          <ResultCard
+            config={config}
+            ranking={state.ranking}
+            over={state.over}
+            onContinue={() => setContinuedAt(darts.length)}
+          />
         ) : (
           <div className="border-line bg-surface-raised shadow-soft flex min-h-16 items-center justify-between gap-3 rounded-lg border px-4 py-3">
             <div>
@@ -104,27 +105,18 @@ export function GamePlay({ id, config, initialDarts }: Props) {
 
         <ul className="space-y-2">
           {config.players.map((name, i) => {
-            const stats = playerStats(state, i);
             const active = !finished && i === current;
-            const won = state.winner === i;
+            const place = state.ranking.indexOf(i);
             return (
               <li
                 key={i}
-                className={`flex items-center justify-between rounded-md border px-4 py-3 transition ${
-                  active || won ? "border-accent bg-accent-soft" : "border-line bg-surface-raised"
-                }`}
+                className={`flex items-center justify-between gap-3 rounded-md border px-4 py-3 transition ${
+                  active ? "border-accent bg-accent-soft" : "border-line bg-surface-raised"
+                } ${place >= 0 && !active ? "opacity-80" : ""}`}
               >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">
-                    {won && "🏆 "}
-                    {name}
-                  </p>
-                  <p className="text-ink-muted text-xs">
-                    Moy. {stats.average} · {stats.darts} fléchettes
-                  </p>
-                </div>
+                <p className="min-w-0 truncate font-semibold">{name}</p>
                 <span className="font-display text-3xl font-semibold tabular-nums">
-                  {state.scores[i]}
+                  {place >= 0 ? placeLabel(place) : state.scores[i]}
                 </span>
               </li>
             );
@@ -210,14 +202,60 @@ function SaveIndicator({ status }: { status: SaveStatus }) {
   return <span className="text-ink-muted">Enregistré ✓</span>;
 }
 
-function WinnerCard({ config, winner }: { config: GameConfig; winner: number }) {
+/** 🥇 🥈 🥉 puis « 4e », « 5e »… */
+function placeLabel(place: number) {
+  return ["🥇", "🥈", "🥉"][place] ?? `${place + 1}e`;
+}
+
+function ResultCard({
+  config,
+  ranking,
+  over,
+  onContinue,
+}: {
+  config: GameConfig;
+  ranking: number[];
+  over: boolean;
+  onContinue: () => void;
+}) {
   const [pending, start] = useTransition();
+  const last = ranking.at(-1)!;
+  const nextPlace = ranking.length + 1;
+
   return (
     <Card className="border-accent text-center">
-      <p className="text-4xl">🏆</p>
-      <h2 className="mt-2 text-3xl font-semibold">{config.players[winner]} a gagné !</h2>
+      {ranking.length === 1 || over ? (
+        <>
+          <p className="text-4xl">🏆</p>
+          <h2 className="mt-2 text-3xl font-semibold">{config.players[ranking[0]]} a gagné !</h2>
+        </>
+      ) : (
+        <h2 className="text-3xl font-semibold">
+          {placeLabel(ranking.length - 1)} {config.players[last]} termine {ranking.length}
+          <sup>e</sup>
+        </h2>
+      )}
+
+      {ranking.length > 1 && (
+        <ol className="mx-auto mt-4 max-w-xs space-y-1 text-left">
+          {ranking.map((p, place) => (
+            <li key={p} className="flex justify-between gap-3">
+              <span className="truncate">{config.players[p]}</span>
+              <span>{placeLabel(place)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
       <div className="mt-5 flex flex-wrap justify-center gap-3">
+        {!over && (
+          <Button onClick={onContinue}>
+            Continuer pour la {nextPlace}
+            <sup>e</sup>&nbsp;place
+          </Button>
+        )}
         <Button
+          variant={over ? "primary" : "secondary"}
           disabled={pending}
           onClick={() =>
             start(async () => {

@@ -22,6 +22,8 @@ export type Turn = {
   /** Points marqués pendant la volée (0 si elle a « sauté »). */
   scored: number;
   bust: boolean;
+  /** Le joueur a fini (arrivé pile à 0) pendant cette volée. */
+  checkout: boolean;
   /** Reste du joueur avant la volée. */
   before: number;
 };
@@ -32,7 +34,12 @@ export type GameState = {
   currentPlayer: number;
   /** Fléchettes déjà lancées dans la volée en cours (0 à 2). */
   currentTurn: Turn | null;
+  /** Joueurs dans l'ordre d'arrivée : ranking[0] = 1er, ranking[1] = 2e… */
+  ranking: number[];
+  /** Premier joueur arrivé à 0, ou null. */
   winner: number | null;
+  /** Tout le classement est connu : plus personne ne joue. */
+  over: boolean;
 };
 
 export const MISS: Dart = { segment: 0, multiplier: 1 };
@@ -57,23 +64,41 @@ export function isValidDart(d: Dart) {
   return Number.isInteger(d.segment) && d.segment >= 1 && d.segment <= 20;
 }
 
-/** Rejoue toutes les fléchettes et renvoie l'état de la partie. */
+/**
+ * Rejoue toutes les fléchettes et renvoie l'état de la partie.
+ * Quand un joueur arrive à 0, il prend la place suivante du classement
+ * et les autres continuent. Le dernier joueur restant prend la dernière place.
+ */
 export function play(config: GameConfig, darts: Dart[]): GameState {
+  const count = config.players.length;
   const scores = config.players.map(() => config.startScore);
   const turns: Turn[] = [];
+  const ranking: number[] = [];
   let current: Turn | null = null;
   let player = 0;
-  let winner: number | null = null;
 
+  const isOver = () => ranking.length >= Math.max(1, count - 1);
+  const nextPlayer = () => {
+    if (isOver()) return;
+    do player = (player + 1) % count;
+    while (ranking.includes(player));
+  };
   const endTurn = (t: Turn) => {
     turns.push(t);
     current = null;
-    player = (player + 1) % config.players.length;
+    nextPlayer();
   };
 
   for (const dart of darts) {
-    if (winner !== null) break; // fléchettes après la victoire : ignorées
-    current ??= { player, darts: [], scored: 0, bust: false, before: scores[player] };
+    if (isOver()) break; // fléchettes après la fin : ignorées
+    current ??= {
+      player,
+      darts: [],
+      scored: 0,
+      bust: false,
+      checkout: false,
+      before: scores[player],
+    };
     const turn: Turn = current;
     turn.darts.push(dart);
 
@@ -91,9 +116,9 @@ export function play(config: GameConfig, darts: Dart[]): GameState {
     } else if (remaining === 0) {
       scores[player] = 0;
       turn.scored = turn.before;
-      winner = player;
-      turns.push(turn);
-      current = null;
+      turn.checkout = true;
+      ranking.push(player);
+      endTurn(turn);
     } else {
       scores[player] = remaining;
       turn.scored = turn.before - remaining;
@@ -101,29 +126,20 @@ export function play(config: GameConfig, darts: Dart[]): GameState {
     }
   }
 
-  return { scores, turns, currentPlayer: player, currentTurn: current, winner };
-}
+  const over = isOver();
+  if (over && count > 1) {
+    // Le dernier joueur encore en jeu prend la dernière place.
+    ranking.push(config.players.findIndex((_, i) => !ranking.includes(i)));
+  }
 
-export type PlayerStats = {
-  darts: number;
-  /** Moyenne pour 3 fléchettes. */
-  average: number;
-  bestTurn: number;
-  busts: number;
-  /** Nombre de volées à 100 points ou plus. */
-  tons: number;
-};
-
-export function playerStats(state: GameState, player: number): PlayerStats {
-  const turns = state.turns.filter((t) => t.player === player);
-  const darts = turns.reduce((n, t) => n + t.darts.length, 0);
-  const scored = turns.reduce((n, t) => n + t.scored, 0);
   return {
-    darts,
-    average: darts ? Math.round((scored / darts) * 3 * 10) / 10 : 0,
-    bestTurn: Math.max(0, ...turns.map((t) => t.scored)),
-    busts: turns.filter((t) => t.bust).length,
-    tons: turns.filter((t) => t.scored >= 100).length,
+    scores,
+    turns,
+    currentPlayer: player,
+    currentTurn: current,
+    ranking,
+    winner: ranking[0] ?? null,
+    over,
   };
 }
 
