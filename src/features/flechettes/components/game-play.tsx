@@ -315,7 +315,7 @@ function DeleteGame({ id }: { id: string }) {
   return (
     <Button
       variant="danger"
-      className="h-9 px-0 text-xs"
+      className="border-line bg-surface-raised h-12 w-full border text-base"
       disabled={pending}
       onClick={() => {
         if (confirm("Supprimer cette partie de l’historique ?"))
@@ -324,7 +324,7 @@ function DeleteGame({ id }: { id: string }) {
           });
       }}
     >
-      Supprimer la partie
+      🗑 Supprimer la partie
     </Button>
   );
 }
