@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -23,8 +23,19 @@ const figtree = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: { default: siteTitle, template: `%s · ${siteTitle}` },
   description: site.description,
+  // Ajout à l'écran d'accueil de l'iPhone : s'ouvre en plein écran, comme une app.
+  appleWebApp: { capable: true, title: site.product || site.brand, statusBarStyle: "default" },
+};
+
+// Couleur de la barre du navigateur, assortie au fond clair ou sombre.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbf7f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1915" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

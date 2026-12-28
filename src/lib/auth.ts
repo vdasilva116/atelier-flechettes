@@ -30,7 +30,7 @@ export const auth = betterAuth({
         }
       : undefined,
   session: {
-    expiresIn: 60 * 60 * 24 * 30, // 30 jours
+    expiresIn: 60 * 60 * 24 * 365, // 1 an
   },
   plugins: [nextCookies()], // doit rester en dernier
 });
