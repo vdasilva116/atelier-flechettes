@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { type Dart, MISS, dartValue, play, suggestCheckout } from "./engine";
+import { BOARD_ORDER, type Dart, MISS, dartValue, play, suggestCheckout } from "./engine";
 
 const s = (segment: number): Dart => ({ segment, multiplier: 1 });
 const d = (segment: number): Dart => ({ segment, multiplier: 2 });
 const t = (segment: number): Dart => ({ segment, multiplier: 3 });
 
 const duo = { players: ["Alice", "Bob"], startScore: 301, doubleOut: true };
+
+describe("BOARD_ORDER", () => {
+  it("suit l'ordre d'une vraie cible et contient chaque secteur une fois", () => {
+    // Haut, droite, bas, gauche : 20, 6, 3, 11
+    expect([0, 5, 10, 15].map((i) => BOARD_ORDER[i])).toEqual([20, 6, 3, 11]);
+    expect(BOARD_ORDER.at(-1)).toBe(5); // le 5 est à gauche du 20
+    expect([...BOARD_ORDER].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 20 }, (_, i) => i + 1),
+    );
+  });
+});
 
 describe("play", () => {
   it("retire les points et passe au joueur suivant après 3 fléchettes", () => {

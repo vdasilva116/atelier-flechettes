@@ -82,16 +82,13 @@ Crée un compte sur `/inscription`, tu arrives sur le tableau de bord avec ton p
 
 Dans le dépôt : **Settings → Secrets and variables → Actions**.
 
-| Type     | Nom                               | Valeur                   |
-| -------- | --------------------------------- | ------------------------ |
-| Secret   | `VERCEL_TOKEN`                    | token Vercel             |
-| Secret   | `VERCEL_ORG_ID`                   | `orgId`                  |
-| Secret   | `VERCEL_PROJECT_ID`               | `projectId`              |
-| Secret   | `VERCEL_AUTOMATION_BYPASS_SECRET` | secret de l'étape 3.3    |
-| Secret   | `PROD_DATABASE_URL`               | URL Neon de production   |
-| Secret   | `NEON_API_KEY`                    | clé API Neon             |
-| Variable | `NEON_PROJECT_ID`                 | ID du projet Neon        |
-| Variable | `SITE_URL`                        | `https://ton-domaine.fr` |
+| Type     | Nom                 | Valeur                   |
+| -------- | ------------------- | ------------------------ |
+| Secret   | `VERCEL_TOKEN`      | token Vercel             |
+| Secret   | `VERCEL_ORG_ID`     | `orgId`                  |
+| Secret   | `VERCEL_PROJECT_ID` | `projectId`              |
+| Secret   | `PROD_DATABASE_URL` | URL Neon de production   |
+| Variable | `SITE_URL`          | `https://ton-domaine.fr` |
 
 Conseil : dans **Settings → Environments → production**, ajoute-toi en _required reviewer_ si tu veux valider chaque mise en prod d'un clic.
 

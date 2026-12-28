@@ -1,9 +1,6 @@
 "use client";
 
-import { type Dart, dartLabel } from "../engine";
-
-/** Ordre des secteurs dans le sens des aiguilles d'une montre, en partant du haut. */
-const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 11, 14, 9, 12, 5, 8];
+import { BOARD_ORDER as ORDER, type Dart, dartLabel } from "../engine";
 
 /*
  * Rayons (unités SVG). Les zones double et triple sont volontairement

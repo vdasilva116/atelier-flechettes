@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { type FormEvent, useState } from "react";
 import { signIn, signUp } from "@/lib/auth-client";
 import { Button, Card, Input } from "@/components/ui";
 
@@ -13,7 +13,12 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
   const [pending, setPending] = useState(false);
   const isSignUp = mode === "inscription";
 
-  async function onSubmit(formData: FormData) {
+  // onSubmit classique (et non `action`) : la touche Entrée envoie le formulaire
+  // de façon fiable, et les champs ne sont pas vidés si la connexion échoue.
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const formData = new FormData(event.currentTarget);
     setPending(true);
     setError(null);
     const email = String(formData.get("email"));
@@ -35,7 +40,7 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
   return (
     <Card className="mx-auto max-w-sm">
       <h1 className="text-2xl font-semibold">{isSignUp ? "Créer un compte" : "Se connecter"}</h1>
-      <form action={onSubmit} className="mt-6 space-y-3">
+      <form onSubmit={onSubmit} className="mt-6 space-y-3">
         {isSignUp && <Input name="name" placeholder="Prénom" required autoComplete="name" />}
         <Input name="email" type="email" placeholder="Email" required autoComplete="email" />
         <Input

@@ -42,6 +42,9 @@ export type GameState = {
   over: boolean;
 };
 
+/** Ordre officiel des secteurs, dans le sens des aiguilles d'une montre en partant du haut. */
+export const BOARD_ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+
 export const MISS: Dart = { segment: 0, multiplier: 1 };
 
 export function dartValue(d: Dart) {
