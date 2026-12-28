@@ -148,8 +148,8 @@ export function NewGameForm({ lastPlayers }: { lastPlayers: string[] | null }) {
       </label>
 
       <div className="flex items-center gap-4">
-        <Button type="submit" disabled={pending} className="h-12 px-8 text-base">
-          {pending ? "Création…" : "Lancer la partie"}
+        <Button type="submit" loading={pending} className="h-12 px-8 text-base">
+          {pending ? "Création de la partie…" : "Lancer la partie"}
         </Button>
         {error && (
           <p role="alert" className="text-danger text-sm">

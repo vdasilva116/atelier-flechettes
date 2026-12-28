@@ -9,15 +9,54 @@ function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+/** Petit cercle qui tourne, de la couleur du texte autour. */
+export function Spinner({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className={cx("size-4 shrink-0 animate-spin", className)}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.25" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Écran de chargement d'une page entière (fichiers loading.tsx). */
+export function PageLoading({ label = "Chargement…" }: { label?: string }) {
+  return (
+    <div
+      role="status"
+      className="text-ink-muted flex min-h-[40vh] flex-col items-center justify-center gap-3"
+    >
+      <Spinner className="text-accent size-8" />
+      <span className="text-sm">{label}</span>
+    </div>
+  );
+}
+
 type ButtonProps = ComponentProps<"button"> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** Affiche un spinner et bloque le bouton pendant une action. */
+  loading?: boolean;
 };
 
-export function Button({ variant = "primary", className, ...props }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  loading = false,
+  disabled,
+  className,
+  children,
+  ...props
+}: ButtonProps) {
   return (
     <button
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cx(
-        "inline-flex h-11 items-center justify-center rounded-md px-5 text-sm font-semibold transition disabled:opacity-50",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition disabled:opacity-50",
         "focus-visible:ring-accent focus-visible:ring-offset-surface outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
         variant === "secondary" && "border-line bg-surface-raised hover:bg-surface-sunken border",
@@ -26,7 +65,10 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
         className,
       )}
       {...props}
-    />
+    >
+      {loading && <Spinner />}
+      {children}
+    </button>
   );
 }
 

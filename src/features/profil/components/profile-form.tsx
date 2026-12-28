@@ -63,7 +63,7 @@ export function ProfileForm({ profile }: { profile: MyProfile }) {
         </Field>
       </div>
       <div className="flex items-center gap-4">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" loading={pending}>
           {pending ? "Enregistrement…" : "Enregistrer"}
         </Button>
         <p role="status" className="text-sm">

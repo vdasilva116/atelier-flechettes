@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageLoading } from "@/components/ui";
 import { getMyGame } from "@/features/flechettes/queries";
 import { GamePlay } from "@/features/flechettes/components/game-play";
 
@@ -15,7 +16,7 @@ export default function Page({ params }: PageProps<"/flechettes/partie/[id]">) {
       >
         ← Retour aux parties
       </Link>
-      <Suspense fallback={<p className="text-ink-muted text-sm">Chargement de la partie…</p>}>
+      <Suspense fallback={<PageLoading label="Chargement de la partie…" />}>
         <Game params={params} />
       </Suspense>
     </div>

@@ -256,7 +256,7 @@ function ResultCard({
         )}
         <Button
           variant={over ? "primary" : "secondary"}
-          disabled={pending}
+          loading={pending}
           onClick={() =>
             start(async () => {
               await createGame(config);
@@ -316,7 +316,7 @@ function DeleteGame({ id }: { id: string }) {
     <Button
       variant="danger"
       className="border-line bg-surface-raised h-12 w-full border text-base"
-      disabled={pending}
+      loading={pending}
       onClick={() => {
         if (confirm("Supprimer cette partie de l’historique ?"))
           start(async () => {
@@ -324,7 +324,7 @@ function DeleteGame({ id }: { id: string }) {
           });
       }}
     >
-      🗑 Supprimer la partie
+      {pending ? "Suppression…" : "🗑 Supprimer la partie"}
     </Button>
   );
 }

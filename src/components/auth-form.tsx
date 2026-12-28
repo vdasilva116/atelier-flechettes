@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useState, useTransition } from "react";
 import { signIn, signUp } from "@/lib/auth-client";
 import { Button, Card, Input } from "@/components/ui";
 
@@ -10,7 +10,10 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
   const router = useRouter();
   const redirectTo = useSearchParams().get("redirect") ?? "/flechettes";
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  // Le bouton reste en chargement jusqu'à l'arrivée sur la page suivante.
+  const [navigating, startNavigation] = useTransition();
+  const pending = submitting || navigating;
   const isSignUp = mode === "inscription";
 
   // onSubmit classique (et non `action`) : la touche Entrée envoie le formulaire
@@ -20,7 +23,7 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
     if (pending) return;
     const form = event.currentTarget;
     const formData = new FormData(form);
-    setPending(true);
+    setSubmitting(true);
     setError(null);
     const email = String(formData.get("email"));
     const password = String(formData.get("password"));
@@ -29,7 +32,7 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
       ? await signUp.email({ email, password, name: String(formData.get("name")) })
       : await signIn.email({ email, password });
 
-    setPending(false);
+    setSubmitting(false);
     if (error) {
       setError(error.message ?? "Une erreur est survenue.");
       return;
@@ -37,8 +40,10 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
     // Next garde les pages déjà visitées en mémoire : sans ça, les identifiants
     // seraient encore là en revenant sur /connexion après une déconnexion.
     form.reset();
-    router.push(redirectTo);
-    router.refresh();
+    startNavigation(() => {
+      router.push(redirectTo);
+      router.refresh();
+    });
   }
 
   return (
@@ -56,8 +61,14 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
           autoComplete={isSignUp ? "new-password" : "current-password"}
         />
         {error && <p className="text-danger text-sm">{error}</p>}
-        <Button type="submit" className="w-full" disabled={pending}>
-          {pending ? "Un instant…" : isSignUp ? "Créer mon compte" : "Me connecter"}
+        <Button type="submit" className="w-full" loading={pending}>
+          {pending
+            ? isSignUp
+              ? "Création du compte…"
+              : "Connexion…"
+            : isSignUp
+              ? "Créer mon compte"
+              : "Me connecter"}
         </Button>
       </form>
       <p className="text-ink-muted mt-4 text-center text-sm">
