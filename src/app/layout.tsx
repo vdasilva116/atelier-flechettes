@@ -43,8 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${fraunces.variable} ${figtree.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="border-line border-b">
-          <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-            <Link href="/" aria-label={siteTitle}>
+          <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
+            <Link href="/" aria-label={siteTitle} className="shrink-0">
               <Logo />
             </Link>
             {/* La session est lue à la requête : on l'isole dans un Suspense

@@ -34,7 +34,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       className={cx(
-        "border-line bg-surface-raised h-11 w-full rounded-md border px-4 text-sm outline-none",
+        "border-line bg-surface-raised h-11 w-full rounded-md border px-4 text-base outline-none sm:text-sm",
         "placeholder:text-ink-muted focus:border-accent focus:ring-accent-soft focus:ring-4",
         className,
       )}
@@ -47,7 +47,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       className={cx(
-        "border-line bg-surface-raised w-full rounded-md border px-4 py-3 text-sm outline-none",
+        "border-line bg-surface-raised w-full rounded-md border px-4 py-3 text-base outline-none sm:text-sm",
         "placeholder:text-ink-muted focus:border-accent focus:ring-accent-soft focus:ring-4",
         className,
       )}

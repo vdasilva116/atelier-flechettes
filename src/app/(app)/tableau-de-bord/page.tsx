@@ -4,6 +4,7 @@ import { getMyProfile } from "@/features/profil/queries";
 import { ProfileForm } from "@/features/profil/components/profile-form";
 import { ProfileSummary } from "@/features/profil/components/profile-summary";
 import { Card } from "@/components/ui";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -17,6 +18,11 @@ export default function Page() {
       <Suspense fallback={<p className="text-ink-muted text-sm">Chargement du profil…</p>}>
         <Profile />
       </Suspense>
+
+      {/* L'en-tête n'a pas la place sur téléphone : la déconnexion est ici. */}
+      <div className="border-line bg-surface-raised flex h-12 items-center justify-center rounded-md border font-semibold sm:hidden">
+        <SignOutButton />
+      </div>
     </div>
   );
 }
@@ -30,7 +36,7 @@ async function Profile() {
   const profile = await getMyProfile();
   if (!profile) return null;
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <Card className="h-fit">
         <ProfileSummary profile={profile} />
       </Card>

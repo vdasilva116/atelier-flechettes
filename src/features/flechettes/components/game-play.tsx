@@ -41,7 +41,7 @@ export function GamePlay({ id, config, initialDarts }: Props) {
   const lastTurn = state.currentTurn ? null : state.turns.at(-1);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <div className="order-2 space-y-4 lg:order-1">
         {finished ? (
           <ResultCard

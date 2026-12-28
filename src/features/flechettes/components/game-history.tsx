@@ -30,7 +30,7 @@ export function GameHistory({ games }: { games: DartGame[] }) {
               className="border-line bg-surface-raised hover:border-accent flex items-center justify-between gap-4 rounded-md border px-4 py-3 transition"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
+                <p className="text-sm font-semibold break-words">
                   {g.players.map((name, i) => (
                     <span key={i}>
                       {i > 0 && <span className="text-ink-muted font-normal"> · </span>}

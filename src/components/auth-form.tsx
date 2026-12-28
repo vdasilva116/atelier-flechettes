@@ -18,7 +18,8 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     setPending(true);
     setError(null);
     const email = String(formData.get("email"));
@@ -33,6 +34,9 @@ export function AuthForm({ mode }: { mode: "connexion" | "inscription" }) {
       setError(error.message ?? "Une erreur est survenue.");
       return;
     }
+    // Next garde les pages déjà visitées en mémoire : sans ça, les identifiants
+    // seraient encore là en revenant sur /connexion après une déconnexion.
+    form.reset();
     router.push(redirectTo);
     router.refresh();
   }

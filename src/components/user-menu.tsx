@@ -8,13 +8,14 @@ export async function UserMenu() {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-4 text-sm">
+      <div className="flex items-center gap-4 text-sm whitespace-nowrap">
         <Link href="/connexion" className="text-ink-muted hover:text-ink">
           Connexion
         </Link>
         <Link
           href="/inscription"
-          className="bg-accent text-accent-ink rounded-md px-4 py-2 font-semibold hover:brightness-110"
+          // Masqué sur téléphone : l'accueil a déjà le bouton « Commencer ».
+          className="bg-accent text-accent-ink hidden rounded-md px-4 py-2 font-semibold hover:brightness-110 sm:inline-block"
         >
           Créer un compte
         </Link>
@@ -23,10 +24,15 @@ export async function UserMenu() {
   }
 
   return (
-    <div className="flex items-center gap-4 text-sm">
+    <div className="flex min-w-0 items-center gap-4 text-sm whitespace-nowrap">
       <NavLink href="/flechettes">Parties</NavLink>
-      <NavLink href="/tableau-de-bord">{user.name}</NavLink>
-      <SignOutButton />
+      <span className="max-w-32 truncate">
+        <NavLink href="/tableau-de-bord">{user.name}</NavLink>
+      </span>
+      {/* Sur téléphone, la déconnexion est sur la page profil. */}
+      <span className="hidden sm:inline">
+        <SignOutButton />
+      </span>
     </div>
   );
 }

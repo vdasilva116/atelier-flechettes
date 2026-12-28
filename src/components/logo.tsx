@@ -15,9 +15,16 @@ export function Logo() {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark />
-      <span className="font-display text-2xl leading-none font-semibold">{site.brand}</span>
+      {/* Sur téléphone, seul le nom du produit tient à côté du menu. */}
+      <span
+        className={`font-display text-2xl leading-none font-semibold whitespace-nowrap ${site.product ? "hidden sm:inline" : ""}`}
+      >
+        {site.brand}
+      </span>
       {site.product && (
-        <span className="text-accent text-lg leading-none font-medium">{site.product}</span>
+        <span className="text-accent text-lg leading-none font-medium whitespace-nowrap">
+          {site.product}
+        </span>
       )}
     </span>
   );
